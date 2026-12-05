@@ -83,12 +83,34 @@ jobs:
           open(p, "w").write("\n".join(filtered) + "\n")
           '
 
+      - name: Prepare Android SDK command-line tools
+        run: |
+          set -e
+          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          cd "$SDK_ROOT/cmdline-tools"
+          curl -sSL -o cmdline-tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+          unzip -q cmdline-tools.zip
+          rm -f cmdline-tools.zip
+          if [ -d "cmdline-tools" ] && [ ! -d "latest" ]; then
+            mv cmdline-tools latest
+          fi
+
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-33" "build-tools;33.0.2" || true
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses || true
+
+          mkdir -p "$SDK_ROOT/tools/bin"
+          if [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            ln -sfn "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "$SDK_ROOT/tools/bin/sdkmanager"
+            ln -sfn "$SDK_ROOT/cmdline-tools/latest/bin/avdmanager" "$SDK_ROOT/tools/bin/avdmanager" 2>/dev/null || true
+          fi
+
+          if [ -d "$SDK_ROOT/build-tools/33.0.2" ] && [ ! -e "$SDK_ROOT/build-tools/38.0.0rc1" ]; then
+            ln -sfn "$SDK_ROOT/build-tools/33.0.2" "$SDK_ROOT/build-tools/38.0.0rc1"
+          fi
+
       - name: Build debug APK
         run: |
-          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
-          BT_DIR="$SDK_ROOT/build-tools"
-          mkdir -p "$BT_DIR"
-          ln -sfn "$BT_DIR/33.0.2" "$BT_DIR/38.0.0rc1"
           yes | buildozer android debug
 
       - name: Upload APK artifact
