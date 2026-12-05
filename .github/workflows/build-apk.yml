@@ -49,7 +49,6 @@ jobs:
               "android.api": "33",
               "android.minapi": "21",
               "android.ndk": "25b",
-              "android.buildtools_version": "33.0.2",
               "android.accept_sdk_license": "True",
           }
 
@@ -86,13 +85,10 @@ jobs:
 
       - name: Build debug APK
         run: |
-          set -e
-          yes | buildozer android debug || true
-          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
-          BT_DIR="$SDK_DIR/build-tools"
-          if [ -d "$BT_DIR/33.0.2" ] && [ ! -e "$BT_DIR/38.0.0rc1" ]; then
-            ln -s "$BT_DIR/33.0.2" "$BT_DIR/38.0.0rc1"
-          fi
+          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
+          BT_DIR="$SDK_ROOT/build-tools"
+          mkdir -p "$BT_DIR"
+          ln -sfn "$BT_DIR/33.0.2" "$BT_DIR/38.0.0rc1"
           yes | buildozer android debug
 
       - name: Upload APK artifact
