@@ -37,9 +37,12 @@ jobs:
 
           p = "buildozer.spec"
           lines = open(p).read().splitlines()
-          settings = {
+
+          app_settings = {
               "title": "Expense Tracker",
               "package.name": "expensetracker",
+              "package.domain": "org.expensetracker",
+              "source.dir": ".",
               "requirements": "python3,kivy",
               "android.api": "33",
               "android.minapi": "21",
@@ -47,14 +50,30 @@ jobs:
               "android.accept_sdk_license": "True",
           }
 
-          keys_pattern = re.compile(
-              r"^\s*#?\s*(" + "|".join(re.escape(k) for k in settings) + r")\s*=.*$"
+          all_keys = set(app_settings.keys())
+          key_line_re = re.compile(
+              r"^\s*#?\s*(" + "|".join(re.escape(k) for k in all_keys) + r")\s*=.*$"
           )
-          cleaned = [line for line in lines if not keys_pattern.match(line)]
-          for k, v in settings.items():
-              cleaned.append(f"{k} = {v}")
+          section_re = re.compile(r"^\s*\[([^\]]+)\]\s*$")
 
-          open(p, "w").write("\n".join(cleaned) + "\n")
+          filtered = [line for line in lines if not key_line_re.match(line)]
+
+          app_idx = next(
+              (i for i, line in enumerate(filtered) if section_re.match(line) and section_re.match(line).group(1).strip() == "app"),
+              None,
+          )
+
+          formatted_app_lines = [f"{k} = {v}" for k, v in app_settings.items()]
+
+          if app_idx is not None:
+              insert_at = app_idx + 1
+              for entry in formatted_app_lines:
+                  filtered.insert(insert_at, entry)
+                  insert_at += 1
+          else:
+              filtered = ["[app]", *formatted_app_lines, "", *filtered]
+
+          open(p, "w").write("\n".join(filtered) + "\n")
           '
 
       - name: Build debug APK
