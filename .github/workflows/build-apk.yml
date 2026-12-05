@@ -26,7 +26,8 @@ jobs:
       - name: Install Buildozer and Cython
         run: |
           pip install --upgrade pip wheel setuptools "cython<3.0" buildozer
-- name: Configure buildozer.spec
+
+      - name: Configure buildozer.spec
         run: |
           if [ ! -f buildozer.spec ]; then
             buildozer init
@@ -55,7 +56,7 @@ jobs:
 
           open(p, "w").write("\n".join(cleaned) + "\n")
           '
-     
+
       - name: Build debug APK
         env:
           JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
