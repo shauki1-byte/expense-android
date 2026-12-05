@@ -32,20 +32,31 @@ jobs:
           if [ ! -f buildozer.spec ]; then
             buildozer init
           fi
-          sed -i 's/^title = .*/title = Expense Tracker/' buildozer.spec
-          sed -i 's/^package.name = .*/package.name = expensetracker/' buildozer.spec
-          sed -i 's/^requirements = .*/requirements = python3,kivy/' buildozer.spec
-          sed -i 's/^# *android.api = .*/android.api = 33/' buildozer.spec
-          sed -i 's/^android.api = .*/android.api = 33/' buildozer.spec
-          sed -i 's/^# *android.ndk = .*/android.ndk = 25b/' buildozer.spec
-          sed -i 's/^android.ndk = .*/android.ndk = 25b/' buildozer.spec
-          sed -i 's/^# *android.build_tools = .*/android.build_tools = 33.0.2/' buildozer.spec
-          sed -i 's/^android.build_tools = .*/android.build_tools = 33.0.2/' buildozer.spec
+          python3 -c '
+          import re
+          p = "buildozer.spec"
+          text = open(p).read()
+          replacements = {
+              "title": "Expense Tracker",
+              "package.name": "expensetracker",
+              "requirements": "python3,kivy",
+              "android.api": "33",
+              "android.minapi": "21",
+              "android.ndk": "25b",
+              "android.accept_sdk_license": "True",
+          }
+          for k, v in replacements.items():
+              if re.search(rf"^#?\s*{re.escape(k)}\s*=.*", text, flags=re.M):
+                  text = re.sub(rf"^#?\s*{re.escape(k)}\s*=.*", f"{k} = {v}", text, flags=re.M)
+              else:
+                  text += f"\n{k} = {v}\n"
+          open(p, "w").write(text)
+          '
 
       - name: Build debug APK
         env:
           JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
-        run: yes | buildozer android debug
+        run: buildozer android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
