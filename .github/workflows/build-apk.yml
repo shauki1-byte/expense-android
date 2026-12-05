@@ -47,6 +47,7 @@ jobs:
               "android.api": "33",
               "android.minapi": "21",
               "android.ndk": "25b",
+              "android.buildtools_version": "33.0.2",
               "android.accept_sdk_license": "True",
           }
 
@@ -59,7 +60,12 @@ jobs:
           filtered = [line for line in lines if not key_line_re.match(line)]
 
           app_idx = next(
-              (i for i, line in enumerate(filtered) if section_re.match(line) and section_re.match(line).group(1).strip() == "app"),
+              (
+                  i
+                  for i, line in enumerate(filtered)
+                  if section_re.match(line)
+                  and section_re.match(line).group(1).strip() == "app"
+              ),
               None,
           )
 
