@@ -27,17 +27,25 @@ jobs:
         run: |
           pip install --upgrade pip wheel setuptools "cython<3.0" buildozer
 
-      - name: Generate buildozer.spec if missing
+      - name: Configure buildozer.spec
         run: |
           if [ ! -f buildozer.spec ]; then
             buildozer init
-            sed -i 's/title = My Application/title = Expense Tracker/' buildozer.spec
-            sed -i 's/package.name = myapp/package.name = expensetracker/' buildozer.spec
-            sed -i 's/requirements = python3,kivy/requirements = python3,kivy/' buildozer.spec
           fi
+          sed -i 's/^title = .*/title = Expense Tracker/' buildozer.spec
+          sed -i 's/^package.name = .*/package.name = expensetracker/' buildozer.spec
+          sed -i 's/^requirements = .*/requirements = python3,kivy/' buildozer.spec
+          sed -i 's/^# *android.api = .*/android.api = 33/' buildozer.spec
+          sed -i 's/^android.api = .*/android.api = 33/' buildozer.spec
+          sed -i 's/^# *android.ndk = .*/android.ndk = 25b/' buildozer.spec
+          sed -i 's/^android.ndk = .*/android.ndk = 25b/' buildozer.spec
+          sed -i 's/^# *android.build_tools = .*/android.build_tools = 33.0.2/' buildozer.spec
+          sed -i 's/^android.build_tools = .*/android.build_tools = 33.0.2/' buildozer.spec
 
       - name: Build debug APK
-        run: buildozer android debug
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+        run: yes | buildozer android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
